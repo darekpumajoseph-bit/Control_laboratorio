@@ -1,11 +1,13 @@
-import { Router } from 'express';
+import e, { Router } from 'express';
 import loanRoutes from './loan.routes';
-import usersRoutes from './users.routes';
-import labsRoutes from './lab.routes'
+import usersRoutes from './user.routes';
+import labsRoutes from './lab.routes';
+import equipmentRoutes from './equipment.routes';
 
 const router = Router();
 router.use('/loans', loanRoutes);
 router.use('/users', usersRoutes);
-router.use('/lab', labsRoutes);
+router.use('/labs', labsRoutes);
+router.use('/equipments', equipmentRoutes);
 
 export default router;
