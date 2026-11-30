@@ -4,3 +4,4 @@ export interface ICreateLoanDTO {
   guardaId: string;
   numeroPc: number;
 }
+export type CreateLoanBody = Omit<ICreateLoanDTO, 'guardaId'>;

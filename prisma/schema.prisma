@@ -76,6 +76,7 @@ model users {
   rol        String   @db.VarChar(20)
   activo     Boolean  @default(true)
   created_at DateTime @default(now()) @db.Timestamptz(6)
+  passwordHash String? @map("password_hash") @db.Text  
 
   incidents                        incidents[]
   loans_loans_guarda_idTousers     Loan[]      @relation("loans_guarda_idTousers")

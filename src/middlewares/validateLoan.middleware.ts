@@ -1,13 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { ICreateLoanDTO } from '../dtos/loan.dto';
+import type { CreateLoanBody } from '../dtos/loan.dto';
 
-const allowedFields = new Set(['roomId', 'instructorId', 'guardaId', 'numeroPc']);
+const allowedFields = new Set(['roomId', 'instructorId', 'numeroPc']);
 
 const isUuid = (value: unknown): value is string =>
   typeof value === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
-const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
+const isCreateLoanBody = (value: unknown): value is CreateLoanBody => {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
@@ -18,7 +18,6 @@ const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
     Object.keys(loan).every((key) => allowedFields.has(key)) &&
     isUuid(loan.roomId) &&
     isUuid(loan.instructorId) &&
-    isUuid(loan.guardaId) &&
     typeof loan.numeroPc === 'number' &&
     Number.isInteger(loan.numeroPc)
   );
@@ -29,7 +28,7 @@ export const validateLoanPayload = (
   res: Response,
   next: NextFunction
 ): void => {
-  if (!isCreateLoanDTO(req.body)) {
+  if (!isCreateLoanBody(req.body)) {
     res.status(400).json({
       success: false,
       error: 'Datos del préstamo inválidos.'
@@ -46,6 +45,7 @@ export const validateLoanIdParameter = (
   next: NextFunction
 ): void => {
   const { id } = req.params;
+
   const isPositiveBigInt =
     /^[1-9]\d*$/.test(id) &&
     id.length <= 19 &&

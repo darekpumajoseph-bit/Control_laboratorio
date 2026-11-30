@@ -1,11 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
-import { DomainError } from '../errors/domain.error';
+import { DomainError, type DomainErrorCode } from '../errors/domain.error';
 
 const domainErrorStatus = {
   VALIDATION_ERROR: 400,
   NOT_FOUND: 404,
-  CONFLICT: 409
-} as const;
+  CONFLICT: 409,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403
+} satisfies Record<DomainErrorCode, number>;
 
 export const globalErrorHandler = (
   err: unknown,

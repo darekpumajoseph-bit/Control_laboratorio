@@ -6,6 +6,7 @@ CREATE TABLE users (
   nombre VARCHAR(150) NOT NULL,
   rol VARCHAR(20) NOT NULL CHECK (rol IN ('ADMIN', 'GUARDA', 'INSTRUCTOR')),
   activo BOOLEAN NOT NULL DEFAULT TRUE,
+  password_hash TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
