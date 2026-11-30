@@ -1,4 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
+import { DomainError } from '../errors/domain.error';
+
+const domainErrorStatus = {
+  VALIDATION_ERROR: 400,
+  NOT_FOUND: 404,
+  CONFLICT: 409
+} as const;
 
 export const globalErrorHandler = (
   err: unknown,
@@ -9,6 +16,14 @@ export const globalErrorHandler = (
   if (res.headersSent) {
     next(err);
     return;
+  }
+  if (err instanceof DomainError) {
+  res.status(domainErrorStatus[err.code]).json({
+    success: false,
+    code: err.code,
+    error: err.message
+  });
+  return;
   }
 
   if (

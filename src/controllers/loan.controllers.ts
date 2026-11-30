@@ -1,38 +1,40 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
+import { loanService } from '../container';
+import type { ICreateLoanDTO } from '../dtos/loan.dto';
 
 export class LoanController {
-    public static createLoan = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body y responder 201 con el préstamo creado.
-    res.status(501).json({
-        success: false,
-        message: 'El registro de préstamos todavía no está implementado.'
-    });
-    };
-
-  public static getLoansByFilter = (req: Request, res: Response): void => {
-    // TODO: tomar los filtros de req.query, llamar al servicio y responder con los resultados.
-    res.status(501).json({
-      success: false,
-      message: 'La consulta del historial todavía no está implementada.'
-    });
+  public static createLoan = async (
+    req: Request<Record<string, string>, unknown, ICreateLoanDTO>,
+    res: Response
+  ): Promise<void> => {
+    const loan = await loanService.createLoan(req.body);
+    res.status(201).json({ success: true, data: loan });
   };
 
-  public static getLoanById = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id a la operación de consulta y responder con el préstamo encontrado.
-    res.status(501).json({
-      success: false,
-      message: `La consulta del préstamo ${id} todavía no está implementada.`
-    });
+  public static getLoansByFilter = async (
+    req: Request,
+    res: Response
+  ): Promise<void> => {
+    const { roomId } = req.query;
+    const filters = typeof roomId === 'string' ? { roomId } : undefined;
+
+    const loans = await loanService.getLoansByFilter(filters);
+    res.status(200).json({ success: true, data: loans });
   };
 
-  public static acceptLoanInventory = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id a la operación de aceptación y responder con el resultado.
-    res.status(501).json({
-      success: false,
-      message: `La aceptación del préstamo ${id} todavía no está implementada.`
-    });
+  public static getLoanById = async (
+    req: Request<{ id: string }>,
+    res: Response
+  ): Promise<void> => {
+    const loan = await loanService.getLoanDetail(req.params.id);
+    res.status(200).json({ success: true, data: loan });
+  };
+
+  public static acceptLoanInventory = async (
+    req: Request<{ id: string }>,
+    res: Response
+  ): Promise<void> => {
+    const loan = await loanService.acceptLoan(req.params.id);
+    res.status(200).json({ success: true, data: loan });
   };
 }
-       
