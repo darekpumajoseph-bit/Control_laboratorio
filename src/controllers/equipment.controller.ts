@@ -1,31 +1,42 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
+import { prisma } from '../db/prisma';
+import { object, option, text, uuid } from './catalog-input';
+
+const EQUIPMENT_TYPES = ['COMPUTADOR', 'MOUSE', 'TECLADO', 'CARGADOR', 'TELEVISOR', 'CONTROL_TV'] as const;
+const EQUIPMENT_STATES = ['OPERATIVO', 'MANTENIMIENTO', 'FUERA_DE_SERVICIO'] as const;
 
 export class equipmentController {
-    public static createequipment = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body y responder 201 con el préstamo creado.
-    res.status(501).json({
-        success: false,
-        message: 'El registro de equipos todavía no está implementado.'
+  static async createequipment(req: Request, res: Response): Promise<void> {
+    const input = object(req.body, ['placaSena', 'codigoActivo', 'tipo', 'roomId']);
+    const data = await prisma.equipment.create({
+      data: {
+        placa_sena: text(input.placaSena, 'placaSena', 50),
+        codigo_activo: text(input.codigoActivo, 'codigoActivo', 100),
+        tipo: option(input.tipo, EQUIPMENT_TYPES, 'tipo'),
+        room_id: uuid(input.roomId, 'roomId')
+      }
     });
-    };
+    res.status(201).json({ success: true, data });
+  }
 
-  public static getequipmentByFilter = (req: Request, res: Response): void => {
-    // TODO: tomar los filtros de req.query, llamar al servicio y responder con los resultados.
-    res.status(501).json({
-      success: false,
-      message: 'La consulta de los equipos todavía no está implementada.'
+  static async getequipmentByFilter(req: Request, res: Response): Promise<void> {
+    const query = object(req.query, ['roomId', 'tipo', 'estado']);
+    const data = await prisma.equipment.findMany({
+      where: {
+        room_id: query.roomId === undefined ? undefined : uuid(query.roomId, 'roomId'),
+        tipo: query.tipo === undefined ? undefined : option(query.tipo, EQUIPMENT_TYPES, 'tipo'),
+        estado: query.estado === undefined ? undefined : option(query.estado, EQUIPMENT_STATES, 'estado')
+      },
+      orderBy: { placa_sena: 'asc' }
     });
-  };
+    res.json({ success: true, data });
+  }
 
-
-  public static acceptequipmentInventory = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id a la operación de aceptación y responder con el resultado.
-    res.status(501).json({
-      success: false,
-      message: `La aceptación del usuario ${id} todavía no está implementada.`
+  static async acceptequipmentInventory(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const data = await prisma.equipment.update({
+      where: { id: uuid(req.params.id) },
+      data: { estado: 'OPERATIVO' }
     });
-  };
-  
+    res.json({ success: true, data });
+  }
 }
-       

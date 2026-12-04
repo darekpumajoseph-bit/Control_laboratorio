@@ -1,29 +1,41 @@
+import type { Request, Response } from 'express';
+import { prisma } from '../db/prisma';
+import { DomainError } from '../errors/domain.error';
+import { object, option, text, uuid } from './catalog-input';
 
-import { Request, Response } from 'express';
+const ROOM_STATES = ['OPERATIVO', 'MANTENIMIENTO', 'INACTIVO'] as const;
 
 export class labsController {
-  public static createlabs = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body y responder 201 con el préstamo creado.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de ambientes todavía no está implementado.'
-    });
-  };
+  static async createlabs(req: Request, res: Response): Promise<void> {
+    const input = object(req.body, ['nombre', 'bloque', 'capacidadPcs']);
+    const nombre = text(input.nombre, 'nombre', 100);
+    const bloque = text(input.bloque, 'bloque', 50);
+    const { capacidadPcs } = input;
+    if (typeof capacidadPcs !== 'number' || !Number.isInteger(capacidadPcs) ||
+        capacidadPcs < 0 || capacidadPcs > 2147483647) {
+      throw new DomainError('VALIDATION_ERROR', 'capacidadPcs debe ser un entero entre 0 y 2147483647.');
+    }
+    const data = await prisma.rooms.create({ data: { nombre, bloque, capacidad_pcs: capacidadPcs } });
+    res.status(201).json({ success: true, data });
+  }
 
-  public static getlabsByFilter = (req: Request, res: Response): void => {
-    // TODO: tomar los filtros de req.query, llamar al servicio y responder con los resultados.
-    res.status(501).json({
-      success: false,
-      message: 'La consulta del ambiente todavía no está implementada.'
+  static async getlabsByFilter(req: Request, res: Response): Promise<void> {
+    const query = object(req.query, ['nombre', 'bloque', 'estado']);
+    const nombre = query.nombre === undefined ? undefined : text(query.nombre, 'nombre', 100);
+    const bloque = query.bloque === undefined ? undefined : text(query.bloque, 'bloque', 50);
+    const estado = query.estado === undefined ? undefined : option(query.estado, ROOM_STATES, 'estado');
+    const data = await prisma.rooms.findMany({
+      where: { nombre: nombre && { contains: nombre, mode: 'insensitive' }, bloque, estado },
+      orderBy: { nombre: 'asc' }
     });
-  };
+    res.json({ success: true, data });
+  }
 
-  public static acceptlabsInventory = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id a la operación de aceptación y responder con el resultado.
-    res.status(501).json({
-      success: false,
-      message: `La aceptación del ambiente ${id} todavía no está implementada.`
+  static async acceptlabsInventory(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const data = await prisma.rooms.update({
+      where: { id: uuid(req.params.id) },
+      data: { estado: 'OPERATIVO' }
     });
-  };
+    res.json({ success: true, data });
+  }
 }
